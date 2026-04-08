@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MailCommand — Email Intelligence Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bgP:#0a0a0f;--bgS:#111118;--bgT:#1a1a26;--bgH:#22222f;--txP:#f0f0f5;--txS:#9090a8;--txT:#606078;--bd:#2a2a3a;--ac:#6366f1;--acG:rgba(99,102,241,.12);--ok:#22c55e}
+.light{--bgP:#f5f5fa;--bgS:#ffffff;--bgT:#eeeef4;--bgH:#e4e4ed;--txP:#1a1a2e;--txS:#5a5a78;--txT:#9090a8;--bd:#dddde6;--ac:#6366f1;--acG:rgba(99,102,241,.08);--ok:#16a34a}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Outfit',sans-serif;background:var(--bgP);color:var(--txP);height:100vh;display:flex;flex-direction:column;transition:background .3s,color .3s;overflow:hidden}
+.top{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;background:var(--bgS);border-bottom:1px solid var(--bd);flex-shrink:0}
+.top-l{display:flex;align-items:center;gap:12px}.logo{font-size:18px;font-weight:800;letter-spacing:-1px;background:linear-gradient(135deg,#6366f1,#a78bfa,#c084fc);-webkit-background-clip:text;-webkit-text-fill-color:transparent}.logo-s{font-size:9px;color:var(--txT);letter-spacing:2px;text-transform:uppercase}
+.bdg{background:#ef4444;color:#fff;font-size:10px;font-weight:600;padding:2px 8px;border-radius:10px;display:none}
+.top-r{display:flex;align-items:center;gap:8px}
+.sr{display:flex;align-items:center;gap:6px;background:var(--bgT);border:1px solid var(--bd);border-radius:8px;padding:6px 12px;width:280px}.sr:focus-within{border-color:var(--ac)}.sr input{background:none;border:none;outline:none;color:var(--txP);font-family:'Outfit',sans-serif;font-size:12px;width:100%}.sr input::placeholder{color:var(--txT)}
+.ib{width:32px;height:32px;border-radius:8px;border:1px solid var(--bd);background:var(--bgT);color:var(--txS);font-size:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}.ib:hover{background:var(--bgH);transform:scale(1.05)}
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--bd);background:var(--bgS);flex-shrink:0}.tab{padding:8px 20px;font-size:12px;font-weight:600;color:var(--txT);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;display:flex;align-items:center;gap:6px}.tab:hover{color:var(--txS)}.tab.on{color:var(--ac);border-bottom-color:var(--ac)}.tc{font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--bgT);padding:1px 6px;border-radius:8px}.tab.on .tc{background:var(--acG);color:var(--ac)}
+.fil{display:flex;align-items:center;gap:5px;padding:8px 16px;background:var(--bgP);border-bottom:1px solid var(--bd);flex-shrink:0;overflow-x:auto}.fil::-webkit-scrollbar{height:0}
+.ch{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:7px;border:1px solid var(--bd);background:var(--bgS);cursor:pointer;transition:all .2s;white-space:nowrap;font-size:11px;font-weight:500;color:var(--txS);user-select:none}.ch:hover{background:var(--bgH)}.ch.on{border-color:var(--ac);background:var(--acG);color:var(--txP)}
+.dt{width:6px;height:6px;border-radius:50%;flex-shrink:0;display:inline-block}.cn{font-family:'JetBrains Mono',monospace;font-weight:600;font-size:11px}
+.dvd{width:1px;height:20px;background:var(--bd);margin:0 4px;flex-shrink:0}
+.sf{display:flex;align-items:center;gap:4px;padding:4px 10px;border-radius:16px;border:1px dashed var(--bd);background:transparent;cursor:pointer;transition:all .2s;white-space:nowrap;font-size:10px;font-weight:500;color:var(--txT)}.sf:hover{color:var(--txS);border-color:var(--txS)}.sf.on{border-color:var(--ac);border-style:solid;color:var(--ac);background:var(--acG)}
+.main{display:flex;flex:1;overflow:hidden}
+.ls{width:400px;min-width:300px;border-right:1px solid var(--bd);overflow-y:auto;background:var(--bgP)}.ls::-webkit-scrollbar{width:3px}.ls::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}
+.em{display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--bd);cursor:pointer;transition:all .15s;opacity:.6;position:relative}.em:hover{background:var(--bgH)}.em.on{background:var(--bgT);border-left:3px solid var(--ac);opacity:1}.em.ur{opacity:1;background:var(--acG);border-left:3px solid var(--ac)}.em.ur .ef{color:var(--txP);font-weight:700}.em.ur .es{color:var(--txP);font-weight:600}.em.ur::after{content:"NOVO";position:absolute;right:12px;top:12px;font-size:8px;font-weight:700;color:var(--ac);background:var(--bgT);border:1px solid var(--ac);padding:1px 6px;border-radius:3px;letter-spacing:.5px}
+.cb{width:3px;border-radius:3px;flex-shrink:0;align-self:stretch}.eb{flex:1;min-width:0}.er{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}.ef{font-weight:600;font-size:12px;color:var(--txS);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.et{font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--txT);flex-shrink:0}.es{font-size:11.5px;color:var(--txS);margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ep{font-size:10.5px;color:var(--txT);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mt{display:flex;align-items:center;gap:5px;margin-top:5px;flex-wrap:wrap}.tg{font-size:8px;font-weight:700;padding:2px 6px;border-radius:3px;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;display:inline-block}.pt{font-family:'JetBrains Mono',monospace;font-size:8px;font-weight:600;padding:2px 6px;border-radius:3px;white-space:nowrap;display:inline-block}
+.det{flex:1;display:flex;flex-direction:column;background:var(--bgP);overflow:hidden}.det-e{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--txT);gap:8px}
+.dh{padding:16px 24px;border-bottom:1px solid var(--bd);flex-shrink:0}.ds{font-size:16px;font-weight:700;letter-spacing:-.3px;margin-bottom:6px}.dm{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}.df{font-size:12px;color:var(--txS)}.df strong{color:var(--txP)}.da{display:flex;gap:4px}
+.ab{padding:4px 10px;border-radius:5px;border:1px solid var(--bd);background:var(--bgT);color:var(--txS);font-size:10px;cursor:pointer;transition:all .15s;font-family:'Outfit',sans-serif}.ab:hover{background:var(--bgH);color:var(--txP)}
+.cs{display:flex;align-items:center;gap:3px;margin-top:10px}.csl{font-size:9px;color:var(--txT);text-transform:uppercase;letter-spacing:1px;margin-right:4px}.cp{padding:3px 8px;border-radius:5px;border:1.5px solid var(--bd);background:var(--bgT);font-size:9px;font-weight:600;cursor:pointer;transition:all .15s;color:var(--txT)}.cp:hover{transform:scale(1.05)}
+.db{flex:1;overflow-y:auto;padding:18px 24px}.db::-webkit-scrollbar{width:3px}.db::-webkit-scrollbar-thumb{background:var(--bd);border-radius:3px}.bt{font-size:13px;line-height:1.7;color:var(--txS);white-space:pre-wrap}.at{display:flex;gap:5px;margin-top:14px;flex-wrap:wrap}.ac{display:flex;align-items:center;gap:4px;padding:4px 10px;background:var(--bgT);border:1px solid var(--bd);border-radius:5px;font-size:10px;color:var(--txS)}
+.dr{border-top:1px solid var(--bd);background:var(--bgS);padding:14px 24px;flex-shrink:0}.drl{display:flex;align-items:center;gap:6px;margin-bottom:8px}.drlt{font-size:9px;text-transform:uppercase;letter-spacing:1.5px;color:var(--ac);font-weight:700}.drln{flex:1;height:1px;background:var(--bd)}
+.ta{width:100%;min-height:90px;max-height:160px;background:var(--bgT);border:1px solid var(--bd);border-radius:7px;padding:10px;color:var(--txP);font-family:'Outfit',sans-serif;font-size:12px;line-height:1.6;resize:vertical;outline:none}.ta:focus{border-color:var(--ac)}
+.drx{display:flex;justify-content:flex-end;gap:6px;margin-top:8px}
+.bs{padding:7px 18px;border-radius:7px;border:none;background:linear-gradient(135deg,#6366f1,#818cf8);color:#fff;font-family:'Outfit',sans-serif;font-weight:700;font-size:12px;cursor:pointer;transition:all .2s;display:inline-flex;align-items:center;gap:5px}.bs:hover{transform:translateY(-1px);box-shadow:0 4px 14px rgba(99,102,241,.4)}.bs:disabled{opacity:.6;cursor:wait}.bs.ok{background:var(--ok);cursor:default}
+.be{padding:7px 12px;border-radius:7px;border:1px solid var(--bd);background:var(--bgT);color:var(--txS);font-family:'Outfit',sans-serif;font-size:11px;cursor:pointer}.be:hover{color:var(--txP)}
+.nd{padding:12px;text-align:center;color:var(--txT);font-size:11px;font-style:italic}
+.toast{position:fixed;bottom:16px;right:16px;background:var(--ok);color:#fff;padding:8px 18px;border-radius:8px;font-size:12px;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.3);z-index:100;display:none;animation:su .3s ease}@keyframes su{from{transform:translateY(14px);opacity:0}to{transform:translateY(0);opacity:1}}
+.cfg-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:200;backdrop-filter:blur(4px)}.cfg-box{background:var(--bgS);border:1px solid var(--bd);border-radius:12px;padding:24px;width:520px;max-width:90vw;max-height:90vh;overflow-y:auto}.cfg-title{font-size:16px;font-weight:700;margin-bottom:4px}.cfg-sub{font-size:11px;color:var(--txT);margin-bottom:16px}.cfg-label{font-size:11px;font-weight:600;color:var(--txS);margin-bottom:4px;display:block}.cfg-input{width:100%;padding:8px 12px;background:var(--bgT);border:1px solid var(--bd);border-radius:6px;color:var(--txP);font-family:'JetBrains Mono',monospace;font-size:11px;outline:none;margin-bottom:12px}.cfg-input:focus{border-color:var(--ac)}.cfg-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.empty{padding:40px;text-align:center;color:var(--txT);font-size:12px}
+.progress{padding:8px 16px;background:var(--bgT);border-bottom:1px solid var(--bd);font-size:11px;color:var(--ac);display:none;align-items:center;gap:8px}
+.progress .spinner{width:14px;height:14px;border:2px solid var(--bd);border-top-color:var(--ac);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="top-l"><div><div class="logo">MailCommand</div><div class="logo-s">Email Intelligence Hub</div></div><span class="bdg" id="badge"></span></div>
+  <div class="top-r">
+    <div class="sr"><span style="color:var(--txT);font-size:12px">⌕</span><input id="search" placeholder="Buscar nome, e-mail, assunto ou conteúdo..." oninput="render()"><span id="clearSearch" style="cursor:pointer;color:var(--txT);font-size:13px;display:none" onclick="document.getElementById('search').value='';this.style.display='none';render()">✕</span></div>
+    <button class="ib" onclick="refreshEmails()" title="Atualizar e-mails">🔄</button>
+    <button class="ib" onclick="showConfig()" title="Configurar">⚙️</button>
+    <button class="ib" id="themeBtn" onclick="toggleTheme()">☀️</button>
+  </div>
+</div>
+<div class="tabs">
+  <div class="tab on" id="tabInbox" onclick="switchTab('inbox')">📥 Caixa de Entrada <span class="tc" id="inboxCount">0</span></div>
+  <div class="tab" id="tabSent" onclick="switchTab('sent')">📤 Enviados <span class="tc" id="sentCount">0</span></div>
+</div>
+<div class="fil" id="filters"></div>
+<div class="progress" id="progress"><div class="spinner"></div><span id="progressText">Carregando...</span></div>
+<div class="main"><div class="ls" id="emailList"></div><div class="det" id="detail"><div class="det-e"><div style="font-size:40px;opacity:.2">✉</div><div style="font-size:12px">Selecione um e-mail</div><div style="font-size:10px;color:var(--txT)">Configure no ⚙️ para conectar ao Outlook</div></div></div></div>
+<div class="toast" id="toast"></div>
+<div class="cfg-overlay" id="cfgOverlay" onclick="if(event.target===this)hideConfig()">
+  <div class="cfg-box">
+    <div class="cfg-title">Configuração</div>
+    <div class="cfg-sub">Cole as URLs e a chave da API.</div>
+    <label class="cfg-label">🔑 Chave da API do Claude (sk-ant-...):</label>
+    <input class="cfg-input" id="cfgKey" placeholder="sk-ant-api03-...">
+    <label class="cfg-label">📥 Webhook Fluxo 1 — Buscar e-mails (Power Automate):</label>
+    <input class="cfg-input" id="cfgWh1" placeholder="https://prod-...">
+    <label class="cfg-label">📤 Webhook Fluxo 2 — Enviar resposta (Power Automate):</label>
+    <input class="cfg-input" id="cfgWh2" placeholder="https://prod-...">
+    <div style="font-size:10px;color:var(--txT);margin-bottom:8px">O Power Automate busca e-mails. O Claude classifica direto no navegador.</div>
+    <div class="cfg-actions"><button class="be" onclick="hideConfig()">Fechar</button><button class="bs" onclick="saveConfig()">Salvar</button></div>
+  </div>
+</div>
+
+<script>
+let emails=[],sentEmails=[],selectedId=null,activeTab="inbox",activeFilter="all",smartFilter=null,approvedIds=new Set(),isDark=true;
+let claudeKey=localStorage.getItem("claudeKey")||"";
+let wh1=localStorage.getItem("wh1")||"";
+let wh2=localStorage.getItem("wh2")||"";
+
+const CATS={critical:{label:"Crítico",color:"#ef4444",icon:"🔴"},socios:{label:"Sócios e Diretores",color:"#ec4899",icon:"🩷"},in_progress:{label:"Em Andamento",color:"#8b5cf6",icon:"🟣"},reply:{label:"Responder",color:"#3b82f6",icon:"🔵"},fornecedor:{label:"Fornecedores",color:"#10b981",icon:"🟢"},fyi:{label:"Ciência",color:"#f59e0b",icon:"🟡"}};
+function daysAgo(d){const now=new Date();const rec=new Date(d);const diff=Math.floor((now-rec)/(1000*60*60*24));return diff}
+function pendingLabel(d){return d===0?"Hoje":d===1?"1 dia":d+" dias"}
+function pendingColor(d,c){if(c==="fyi")return null;if(d>=3)return"#ef4444";if(d>=1)return"#f59e0b";return null}
+function shortDate(d){const now=new Date();const rec=new Date(d);const diff=Math.floor((now-rec)/(1000*60*60*24));if(diff===0)return"Hoje";if(diff===1)return"Ontem";return rec.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"})}
+function shortTime(d){return new Date(d).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}
+
+function showProgress(msg){const p=document.getElementById("progress");p.style.display="flex";document.getElementById("progressText").textContent=msg}
+function hideProgress(){document.getElementById("progress").style.display="none"}
+
+// ─── CLASSIFY WITH CLAUDE ───
+async function classifyEmail(em){
+  if(!claudeKey)return{category:"reply",draft:null};
+  try{
+    const r=await fetch("https://api.anthropic.com/v1/messages",{
+      method:"POST",
+      headers:{"x-api-key":claudeKey,"anthropic-version":"2023-06-01","content-type":"application/json","anthropic-dangerous-direct-browser-access":"true"},
+      body:JSON.stringify({model:"claude-sonnet-4-20250514",max_tokens:500,messages:[{role:"user",content:`Voce e o Victor Frange da Cabana Burger. Escreva COMO SE FOSSE o Victor, primeira pessoa, tom profissional e direto. NUNCA diga que e assistente ou IA. Assine como Victor. Classifique o email abaixo. REGRAS DE CLASSIFICACAO (siga nesta ordem): 1. SOCIOS: se o remetente for Ricardo Azevedo, Bruno Lemos, Paulo Assarito ou Tamara Duarte = SEMPRE socios. 2. CRITICAL: urgente, prazo curto, acao imediata do Victor. 3. REPLY: precisa de resposta do Victor mas sem urgencia. 4. IN_PROGRESS: Victor precisa analisar/trabalhar antes de responder. 5. FORNECEDOR: emails de remetentes externos (fora @cabanaburger.com.br) OU emails que mencionam contasapagar ou recebimentofiscal em copia OU que tratem de: pagamento, fatura, NF, NFe, boleto, cobranca, comprovante, duplicata, fornecedor, DANFE, XML, cotacao, orcamento. Fornecedor e baixa prioridade - Victor nao precisa agir imediatamente. Para fornecedor, gere um draft breve de confirmacao ou null. 6. FYI: apenas ciencia, newsletters, avisos gerais (draft=null). Responda APENAS JSON: {"category":"socios/critical/reply/in_progress/fornecedor/fyi","draft":"texto ou null"}. Email de: ${em.from} <${em.fromEmail||'desconhecido'}>, Assunto: ${em.subject}, Corpo: ${em.body?.substring(0,500)||em.preview}`}]})
+    });
+    const data=await r.json();
+    const text=data.content?.[0]?.text||"{}";
+    const clean=text.replace(/```json/g,"").replace(/```/g,"").trim();
+    return JSON.parse(clean);
+  }catch(e){console.error("Claude error:",e);return{category:"reply",draft:null}}
+}
+
+// ─── FETCH EMAILS ───
+async function refreshEmails(){
+  if(!wh1){toast("Configure o webhook no ⚙️");return}
+  showProgress("Buscando e-mails do Outlook...");
+  try{
+    const r=await fetch(wh1,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action:"fetch"})});
+    const data=await r.json();
+    if(!Array.isArray(data)){toast("Erro: resposta inesperada");hideProgress();return}
+    
+    emails=[];
+    for(let i=0;i<data.length;i++){
+      const raw=data[i];
+      const fromData=raw.from||{};
+      let fromName="Desconhecido";
+      let fromEmail="";
+      if(typeof fromData==="string"){
+        fromEmail=fromData;
+        fromName=fromData.split("@")[0];
+      }else if(fromData.emailAddress){
+        fromName=fromData.emailAddress.name||fromData.emailAddress.address||"Desconhecido";
+        fromEmail=fromData.emailAddress.address||"";
+      }else{
+        fromName=fromData.name||fromData||"Desconhecido";
+        fromEmail=fromData.address||raw.sender?.emailAddress?.address||"";
+      }
+      const subject=raw.subject||"(sem assunto)";
+      const bodyText=raw.bodyPreview||raw.body?.content||"";
+      const received=raw.receivedDateTime||new Date().toISOString();
+      
+      showProgress(`Classificando e-mail ${i+1} de ${data.length}...`);
+      const cl=await classifyEmail({from:fromName,fromEmail:fromEmail,subject:subject,body:bodyText,preview:bodyText.substring(0,100)});
+      
+      emails.push({
+        id:raw.id||i+1,
+        from:fromName,
+        fromEmail:fromEmail,
+        subject:subject,
+        preview:bodyText.substring(0,100),
+        body:bodyText,
+        category:cl.category||"reply",
+        time:shortTime(received),
+        date:shortDate(received),
+        daysAgo:daysAgo(received),
+        read:raw.isRead||false,
+        draft:cl.draft||null,
+        attachments:raw.hasAttachments?["anexo"]:[]
+      });
+      render();
+    }
+    toast(emails.length+" e-mails carregados e classificados!");
+  }catch(e){toast("Erro: "+e.message)}
+  hideProgress();
+  render();renderDetail();
+}
+
+// ─── SEND REPLY ───
+async function sendReply(id){
+  const em=emails.find(e=>e.id===id);if(!em)return;
+  const body=document.getElementById("draftArea").value;
+  if(wh2){
+    showProgress("Enviando resposta...");
+    try{
+      const payload={to:em.fromEmail,subject:"RE: "+em.subject,body:body};
+      console.log("Enviando payload:",JSON.stringify(payload));
+      if(!payload.to){toast("Erro: e-mail do destinatário vazio!");hideProgress();return}
+      await fetch(wh2,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      toast("Resposta enviada via Outlook!");
+    }catch(e){toast("Erro ao enviar: "+e.message)}
+    hideProgress();
+  }else{toast("Configure o webhook de envio no ⚙️")}
+  approvedIds.add(id);
+  sentEmails.unshift({id:Date.now(),to:em.from,toEmail:em.fromEmail,subject:"RE: "+em.subject,body:body,time:new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}),date:"Hoje",attachments:[]});
+  render();renderDetail();
+}
+
+// ─── RENDER ───
+function render(){
+  const q=document.getElementById("search").value.toLowerCase();
+  document.getElementById("clearSearch").style.display=q?"inline":"none";
+  const unread=emails.filter(e=>!e.read).length;
+  const bdg=document.getElementById("badge");bdg.textContent=unread+" não lidos";bdg.style.display=unread>0?"inline":"none";
+  const counts={all:emails.length,critical:emails.filter(e=>e.category==="critical").length,socios:emails.filter(e=>e.category==="socios").length,in_progress:emails.filter(e=>e.category==="in_progress").length,reply:emails.filter(e=>e.category==="reply").length,fornecedor:emails.filter(e=>e.category==="fornecedor").length,fyi:emails.filter(e=>e.category==="fyi").length};
+  document.getElementById("inboxCount").textContent=emails.length;
+  document.getElementById("sentCount").textContent=sentEmails.length;
+  
+  if(activeTab==="inbox"){
+    document.getElementById("filters").style.display="flex";
+    const filArr=[{key:"all",label:"Todos",color:"var(--ac)"},{key:"critical",label:"Críticos",color:"#ef4444"},{key:"socios",label:"Sócios e Diretores",color:"#ec4899"},{key:"in_progress",label:"Em Andamento",color:"#8b5cf6"},{key:"reply",label:"Responder",color:"#3b82f6"},{key:"fornecedor",label:"Fornecedores",color:"#10b981"},{key:"fyi",label:"Ciência",color:"#f59e0b"}];
+    let fhtml=filArr.map(f=>`<div class="ch ${activeFilter===f.key?'on':''}" onclick="activeFilter='${f.key}';smartFilter=null;render()"><span class="dt" style="background:${f.color}"></span>${f.label}<span class="cn">${counts[f.key]}</span></div>`).join("");
+    const smarts=[{key:"pending_3d",label:"Pendente 3+ dias",icon:"⏰",fn:e=>(e.daysAgo||0)>=3&&e.category!=="fyi"},{key:"has_attachment",label:"Com anexos",icon:"📎",fn:e=>e.attachments.length>0},{key:"needs_reply",label:"Aguardando resposta",icon:"💬",fn:e=>e.draft&&e.category!=="fyi"},{key:"unread",label:"Não lidos",icon:"●",fn:e=>!e.read}];
+    let shtml='<div class="dvd"></div>';
+    smarts.forEach(s=>{const c=emails.filter(s.fn).length;if(c>0)shtml+=`<div class="sf ${smartFilter===s.key?'on':''}" onclick="smartFilter=smartFilter==='${s.key}'?null:'${s.key}';activeFilter='all';render()">${s.icon} ${s.label} <span style="font-family:'JetBrains Mono',monospace">${c}</span></div>`});
+    document.getElementById("filters").innerHTML=fhtml+shtml;
+  }else{document.getElementById("filters").style.display="none"}
+
+  const list=document.getElementById("emailList");
+  if(activeTab==="inbox"){
+    let filtered=emails.filter(e=>{
+      const mc=activeFilter==="all"||e.category===activeFilter;
+      const ms=!smartFilter||(smartFilter==="pending_3d"?(e.daysAgo||0)>=3&&e.category!=="fyi":smartFilter==="has_attachment"?e.attachments.length>0:smartFilter==="needs_reply"?e.draft&&e.category!=="fyi":smartFilter==="unread"?!e.read:true);
+      const mq=!q||e.from.toLowerCase().includes(q)||e.fromEmail.toLowerCase().includes(q)||e.subject.toLowerCase().includes(q)||e.body.toLowerCase().includes(q);
+      return mc&&ms&&mq;
+    });
+    if(!filtered.length){list.innerHTML='<div class="empty">📭 Nenhum e-mail encontrado</div>';return}
+    list.innerHTML=filtered.map(em=>{
+      const cat=CATS[em.category]||CATS.reply;const d=em.daysAgo||0;const pc=pendingColor(d,em.category);
+      let tags=`<span class="tg" style="color:${cat.color};background:${cat.color}15;border:1px solid ${cat.color}30">${cat.icon} ${cat.label}</span>`;
+      if(em.category!=="fyi")tags+=`<span class="pt" style="color:${pc||'var(--txT)'};background:${pc?pc+'12':'var(--bgT)'};border:1px solid ${pc?pc+'30':'var(--bd)'}">⏱ ${pendingLabel(d)}</span>`;
+      if(em.draft&&!approvedIds.has(em.id))tags+=`<span class="tg" style="color:var(--ac);background:var(--acG);border:1px solid rgba(99,102,241,.4)">✎ Rascunho</span>`;
+      if(approvedIds.has(em.id))tags+=`<span class="tg" style="color:var(--ok);background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3)">✓ Enviado</span>`;
+      if(em.attachments.length>0)tags+=`<span style="font-size:9px;color:var(--txT)">📎 ${em.attachments.length}</span>`;
+      return`<div class="em ${selectedId===em.id?'on':''} ${!em.read?'ur':''}" onclick="selectInbox('${em.id}')"><div class="cb" style="background:${cat.color}"></div><div class="eb"><div class="er"><span class="ef">${em.from}</span><span class="et">${em.date} ${em.time}</span></div><div class="es">${em.subject}</div><div class="ep">${em.preview}</div><div class="mt">${tags}</div></div></div>`;
+    }).join("");
+  }else{
+    let filtered=sentEmails.filter(e=>{return!q||e.to.toLowerCase().includes(q)||e.subject.toLowerCase().includes(q)||e.body.toLowerCase().includes(q)});
+    if(!filtered.length){list.innerHTML='<div class="empty">📭 Nenhum enviado</div>';return}
+    list.innerHTML=filtered.map(em=>`<div class="em ${selectedId===em.id?'on':''}" onclick="selectSent('${em.id}')"><div class="cb" style="background:var(--ac)"></div><div class="eb"><div class="er"><span class="ef">Para: ${em.to}</span><span class="et">${em.date} ${em.time}</span></div><div class="es">${em.subject}</div><div class="ep">${em.body.substring(0,80)}...</div><div class="mt"><span class="tg" style="color:var(--ok);background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.3)">✓ Enviado</span></div></div></div>`).join("");
+  }
+}
+
+function renderDetail(){
+  const det=document.getElementById("detail");
+  if(activeTab==="inbox"){
+    const em=emails.find(e=>String(e.id)===String(selectedId));
+    if(!em){det.innerHTML='<div class="det-e"><div style="font-size:40px;opacity:.2">✉</div><div style="font-size:12px">Selecione um e-mail</div></div>';return}
+    const d=em.daysAgo||0;const pc=pendingColor(d,em.category);
+    const pendingHtml=em.category!=="fyi"?`<span style="margin-left:6px;color:${pc||'var(--txT)'};font-weight:${d>=3?700:400}"> · Pendente há ${pendingLabel(d)}</span>`:"";
+    const catBtns=Object.entries(CATS).map(([k,c])=>`<div class="cp" style="color:${em.category===k?c.color:'var(--txT)'};border-color:${em.category===k?c.color:'var(--bd)'};background:${em.category===k?c.color+'18':'var(--bgT)'}" onclick="changeCat('${em.id}','${k}')">${c.icon} ${c.label}</div>`).join("");
+    const attachHtml=em.attachments.length>0?`<div class="at">${em.attachments.map(a=>`<div class="ac">📎 ${a}</div>`).join("")}</div>`:"";
+    let draftHtml;
+    if(em.draft){
+      const sent=approvedIds.has(em.id);
+      const escapedDraft=em.draft.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
+      draftHtml=`<div class="dr"><div class="drl"><span class="drlt">⚡ Resposta sugerida pela IA</span><div class="drln"></div></div><textarea class="ta" id="draftArea">${em.draft}</textarea><div class="drx"><button class="be" onclick="document.getElementById('draftArea').value='${escapedDraft}'">↺ Restaurar</button>${sent?'<button class="bs ok">✓ Enviado</button>':`<button class="bs" onclick="sendReply('${em.id}')">Aprovar e Enviar →</button>`}</div></div>`;
+    }else{draftHtml='<div class="dr"><div class="nd">Apenas para ciência — nenhuma resposta necessária.</div></div>'}
+    det.innerHTML=`<div class="dh"><div class="ds">${em.subject}</div><div class="dm"><div><div class="df"><strong>${em.from}</strong> &lt;${em.fromEmail}&gt;</div><div style="font-size:10px;color:var(--txT);margin-top:2px">${em.date} às ${em.time}${pendingHtml}</div></div><div class="da"><button class="ab" onclick="archiveEmail('${em.id}')">📥 Arquivar</button></div></div><div class="cs"><span class="csl">Status:</span>${catBtns}</div></div><div class="db"><div class="bt">${em.body}</div>${attachHtml}</div>${draftHtml}`;
+  }else{
+    const em=sentEmails.find(e=>String(e.id)===String(selectedId));
+    if(!em){det.innerHTML='<div class="det-e"><div style="font-size:40px;opacity:.2">✉</div><div style="font-size:12px">Selecione um e-mail</div></div>';return}
+    det.innerHTML=`<div class="dh"><div class="ds">${em.subject}</div><div class="df">Para: <strong>${em.to}</strong> &lt;${em.toEmail}&gt; · ${em.date} às ${em.time}</div></div><div class="db"><div class="bt">${em.body}</div></div>`;
+  }
+}
+
+function selectInbox(id){selectedId=id;const em=emails.find(e=>String(e.id)===String(id));if(em&&!em.read)em.read=true;render();renderDetail()}
+function selectSent(id){selectedId=id;render();renderDetail()}
+function switchTab(t){activeTab=t;selectedId=null;document.getElementById("tabInbox").className="tab"+(t==="inbox"?" on":"");document.getElementById("tabSent").className="tab"+(t==="sent"?" on":"");render();renderDetail()}
+function changeCat(id,cat){const em=emails.find(e=>String(e.id)===String(id));if(em){em.category=cat;toast('Movido para "'+CATS[cat].label+'"');render();renderDetail()}}
+function archiveEmail(id){emails=emails.filter(e=>String(e.id)!==String(id));if(String(selectedId)===String(id))selectedId=null;toast("Arquivado");render();renderDetail()}
+function toggleTheme(){isDark=!isDark;document.body.classList.toggle("light",!isDark);document.getElementById("themeBtn").textContent=isDark?"☀️":"🌙"}
+function showConfig(){document.getElementById("cfgOverlay").style.display="flex";document.getElementById("cfgKey").value=claudeKey;document.getElementById("cfgWh1").value=wh1;document.getElementById("cfgWh2").value=wh2}
+function hideConfig(){document.getElementById("cfgOverlay").style.display="none"}
+function saveConfig(){claudeKey=document.getElementById("cfgKey").value;wh1=document.getElementById("cfgWh1").value;wh2=document.getElementById("cfgWh2").value;localStorage.setItem("claudeKey",claudeKey);localStorage.setItem("wh1",wh1);localStorage.setItem("wh2",wh2);hideConfig();toast("Configuração salva!")}
+function toast(m){const t=document.getElementById("toast");t.textContent="✓ "+m;t.style.display="block";setTimeout(()=>{t.style.display="none"},3000)}
+render();
+setInterval(()=>{if(wh1&&claudeKey){refreshEmails()}},5*60*1000);
+</script>
+</body>
+</html>
