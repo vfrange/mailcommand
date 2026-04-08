@@ -241,11 +241,13 @@ function renderDetail(){
     const catBtns=Object.entries(CATS).map(([k,c])=>`<div class="cp" style="color:${em.category===k?c.color:'var(--txT)'};border-color:${em.category===k?c.color:'var(--bd)'};background:${em.category===k?c.color+'18':'var(--bgT)'}" onclick="changeCat('${em.id}','${k}')">${c.icon} ${c.label}</div>`).join("");
     const attachHtml=em.attachments.length>0?`<div class="at">${em.attachments.map(a=>`<div class="ac">📎 ${a}</div>`).join("")}</div>`:"";
     let draftHtml;
+    const sent=approvedIds.has(em.id);
     if(em.draft){
-      const sent=approvedIds.has(em.id);
       const escapedDraft=em.draft.replace(/\\/g,'\\\\').replace(/'/g,"\\'").replace(/\n/g,'\\n');
       draftHtml=`<div class="dr"><div class="drl"><span class="drlt">⚡ Resposta sugerida pela IA</span><div class="drln"></div></div><textarea class="ta" id="draftArea">${em.draft}</textarea><div class="drx"><button class="be" onclick="document.getElementById('draftArea').value='${escapedDraft}'">↺ Restaurar</button>${sent?'<button class="bs ok">✓ Enviado</button>':`<button class="bs" onclick="sendReply('${em.id}')">Aprovar e Enviar →</button>`}</div></div>`;
-    }else{draftHtml='<div class="dr"><div class="nd">Apenas para ciência — nenhuma resposta necessária.</div></div>'}
+    }else{
+      draftHtml=`<div class="dr"><div class="drl"><span class="drlt">✏️ Escrever resposta</span><div class="drln"></div></div><textarea class="ta" id="draftArea" placeholder="Digite sua resposta aqui..."></textarea><div class="drx">${sent?'<button class="bs ok">✓ Enviado</button>':`<button class="bs" onclick="sendReply('${em.id}')">Enviar →</button>`}</div></div>`;
+    }
     det.innerHTML=`<div class="dh"><div class="ds">${em.subject}</div><div class="dm"><div><div class="df"><strong>${em.from}</strong> &lt;${em.fromEmail}&gt;</div><div style="font-size:10px;color:var(--txT);margin-top:2px">${em.date} às ${em.time}${pendingHtml}</div></div><div class="da"><button class="ab" onclick="archiveEmail('${em.id}')">📥 Arquivar</button></div></div><div class="cs"><span class="csl">Status:</span>${catBtns}</div></div><div class="db"><div class="bt">${em.body}</div>${attachHtml}</div>${draftHtml}`;
   }else{
     const em=sentEmails.find(e=>String(e.id)===String(selectedId));
