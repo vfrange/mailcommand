@@ -104,19 +104,31 @@ function esc(s){if(!s)return"";return String(s).replace(/&/g,"&amp;").replace(/<
 // ─── HELPER: extrair texto limpo do body HTML ───
 function stripHtml(html){
   if(!html)return"";
-  // Remover tags <style>, <head>, comentários HTML e assinaturas de e-mail antes de extrair texto
+  // Pré-limpeza via regex para casos extremos do Outlook
   let clean=html
-    .replace(/<head[\s\S]*?<\/head>/gi,"")
-    .replace(/<style[\s\S]*?<\/style>/gi,"")
-    .replace(/<script[\s\S]*?<\/script>/gi,"")
-    .replace(/<!--[\s\S]*?-->/g,"")
-    .replace(/<br\s*\/?>/gi,"\n")
-    .replace(/<\/p>/gi,"\n")
-    .replace(/<\/div>/gi,"\n")
-    .replace(/<\/tr>/gi,"\n");
+    .replace(/<!--\[if[\s\S]*?<!\[endif\]-->/gi,"")  // Comentários condicionais do Outlook
+    .replace(/<!--[\s\S]*?-->/g,"")                    // Comentários HTML normais
+    .replace(/<o:p>[\s\S]*?<\/o:p>/gi,"")              // Tags Office namespace
+    .replace(/<xml>[\s\S]*?<\/xml>/gi,"");              // Blocos XML do Word
+  // Usar DOM para limpeza robusta
   const tmp=document.createElement("div");
   tmp.innerHTML=clean;
+  // Remover nós de style, head, script, meta, link via DOM
+  const kill=tmp.querySelectorAll("style,head,script,meta,link,title");
+  kill.forEach(n=>n.remove());
+  // Inserir quebras de linha nos blocos
+  tmp.querySelectorAll("br").forEach(n=>n.replaceWith("\n"));
+  tmp.querySelectorAll("p,div,tr,li,h1,h2,h3,h4,h5,h6").forEach(n=>{n.prepend("\n")});
   let text=tmp.textContent||tmp.innerText||"";
+  // Limpar lixo residual: CSS inline que vazou, @font-face, {margin:...} etc
+  text=text.replace(/@font-face\s*\{[^}]*\}/g,"")
+    .replace(/\.[A-Za-z]+\s*\{[^}]*\}/g,"")
+    .replace(/p\.[A-Za-z]+[^}]*\{[^}]*\}/g,"")
+    .replace(/@page\s*[^}]*\{[^}]*\}/g,"")
+    .replace(/\{[^}]*margin[^}]*\}/g,"")
+    .replace(/\{[^}]*font-family[^}]*\}/g,"")
+    .replace(/\{[^}]*font-size[^}]*\}/g,"")
+    .replace(/\{[^}]*color:[^}]*\}/g,"");
   // Limpar espaços excessivos
   text=text.replace(/[ \t]+/g," ").replace(/\n[ \t]+/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
   return text;
