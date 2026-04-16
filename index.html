@@ -104,9 +104,22 @@ function esc(s){if(!s)return"";return String(s).replace(/&/g,"&amp;").replace(/<
 // ─── HELPER: extrair texto limpo do body HTML ───
 function stripHtml(html){
   if(!html)return"";
+  // Remover tags <style>, <head>, comentários HTML e assinaturas de e-mail antes de extrair texto
+  let clean=html
+    .replace(/<head[\s\S]*?<\/head>/gi,"")
+    .replace(/<style[\s\S]*?<\/style>/gi,"")
+    .replace(/<script[\s\S]*?<\/script>/gi,"")
+    .replace(/<!--[\s\S]*?-->/g,"")
+    .replace(/<br\s*\/?>/gi,"\n")
+    .replace(/<\/p>/gi,"\n")
+    .replace(/<\/div>/gi,"\n")
+    .replace(/<\/tr>/gi,"\n");
   const tmp=document.createElement("div");
-  tmp.innerHTML=html;
-  return tmp.textContent||tmp.innerText||"";
+  tmp.innerHTML=clean;
+  let text=tmp.textContent||tmp.innerText||"";
+  // Limpar espaços excessivos
+  text=text.replace(/[ \t]+/g," ").replace(/\n[ \t]+/g,"\n").replace(/\n{3,}/g,"\n\n").trim();
+  return text;
 }
 
 // ─── HELPER: extrair corpo completo do e-mail ───
@@ -314,10 +327,14 @@ function renderDetail(){
 
 // ─── MARK AS READ no Outlook ───
 async function markAsRead(outlookId){
-  if(!wh3||!outlookId)return;
+  if(!wh3){console.warn("wh3 não configurado");toast("Configure o webhook Marcar Lido no ⚙️");return false}
+  if(!outlookId){console.warn("outlookId vazio");toast("Erro: ID do e-mail não encontrado");return false}
   try{
-    await fetch(wh3,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messageId:outlookId})});
-  }catch(e){console.error("Erro ao marcar como lido:",e)}
+    console.log("Marcando como lido, ID:",outlookId.substring(0,50)+"...");
+    const r=await fetch(wh3,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messageId:outlookId})});
+    console.log("Resposta mark-as-read:",r.status);
+    return true;
+  }catch(e){console.error("Erro ao marcar como lido:",e);toast("Erro ao marcar como lido");return false}
 }
 
 function selectInbox(id){selectedId=id;render();renderDetail()}
@@ -325,9 +342,9 @@ function selectInbox(id){selectedId=id;render();renderDetail()}
 function markReadBtn(id){
   const em=emails.find(e=>String(e.id)===String(id));
   if(!em)return;
+  console.log("markReadBtn - email id:",em.id,"outlookId:",em.outlookId?"existe ("+em.outlookId.substring(0,30)+"...)":"VAZIO");
   em.read=true;
   markAsRead(em.outlookId);
-  toast("Marcado como lido no Outlook");
   render();renderDetail();
 }
 function selectSent(id){selectedId=id;render();renderDetail()}
